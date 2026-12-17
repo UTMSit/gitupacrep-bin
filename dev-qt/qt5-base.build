@@ -1,0 +1,41 @@
+NAME=qt5-base
+VERSION=5.15.15
+REVISION=5
+URL=https://deb.debian.org/debian/pool/main/q/qtbase-opensource-src/qtbase-opensource-src_${VERSION}+dfsg.orig.tar.xz
+DEPENDS="zlib pcre2 libpng libjpeg-turbo freetype harfbuzz fontconfig dbus glib sqlite libxcb xcb-util xkbcommon libinput libdrm mesa wayland"
+
+# Qt 5.15.15 (Debian +dfsg tarball: bundled sqlite3.c is stripped,
+# hence -system-sqlite and the sqlite dependency). Sandbox-verified
+# host-side 2026-12-15: configure + full build + INSTALL_ROOT
+# install (qmake ignores DESTDIR; INSTALL_ROOT is the qmake way).
+# XCB deps (xcb-util-keysyms/image/renderutil/wm/cursor,
+# libxkbcommon-x11) now have recipes (3046597). The guest build
+# runs its own ./configure under sfsh (qmake's configure is a
+# shell script; untested in-guest, may hit sfsh parse limits).
+
+build() {
+    # Baseline x86-64 only (SSE2): without the -no-* toggles Qt
+    # enables x86SimdAlways (AVX/AVX2/AVX512VL always compiled in),
+    # which SIGILLs on pre-AVX512 CPUs. Found 2026-12-17 in the
+    # host super build; never seed binaries built without this.
+    # -no-icu/-qt-doubleconversion: comrun7 has no ICU or
+    # double-conversion libraries; configure otherwise links the
+    # host's (found 2026-12-17 in the seed build's ldd). Bundled
+    # double-conversion is used instead.
+    ./configure \
+        -prefix /usr \
+        -opensource -confirm-license \
+        -release -shared \
+        -no-avx512 -no-avx2 -no-avx -no-sse4.2 -no-sse4.1 -no-ssse3 -no-sse3 \
+        -no-icu -qt-doubleconversion \
+        -system-zlib -system-pcre \
+        -system-libpng -system-libjpeg \
+        -system-freetype -system-harfbuzz \
+        -system-sqlite \
+        -nomake examples -nomake tests
+    make -j${UPAC_JOBS:-4}
+}
+
+upac_install() {
+    make install INSTALL_ROOT="${1}"
+}
