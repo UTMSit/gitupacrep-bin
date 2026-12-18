@@ -1,0 +1,13 @@
+NAME=xorgproto
+VERSION=2024.1
+REVISION=1
+URL=https://www.x.org/archive/individual/proto/xorgproto-${VERSION}.tar.xz
+DEPENDS=""
+
+build() {
+    ./configure --prefix=/usr --libdir=/usr/lib64
+}
+
+upac_install() {
+    make install
+}
