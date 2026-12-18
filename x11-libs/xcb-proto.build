@@ -1,0 +1,13 @@
+NAME=xcb-proto
+VERSION=1.17.0
+REVISION=1
+URL=https://xcb.freedesktop.org/dist/xcb-proto-${VERSION}.tar.xz
+DEPENDS=""
+
+build() {
+    ./configure --prefix=/usr
+}
+
+upac_install() {
+    make install
+}

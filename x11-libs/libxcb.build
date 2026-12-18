@@ -1,0 +1,14 @@
+NAME=libxcb
+VERSION=1.17.0
+REVISION=1
+URL=https://www.x.org/archive/individual/lib/libxcb-${VERSION}.tar.xz
+DEPENDS="xcb-proto libXau libXdmcp xorgproto"
+
+build() {
+    ./configure --prefix=/usr
+    make -j${UPAC_JOBS:-4}
+}
+
+upac_install() {
+    make install
+}

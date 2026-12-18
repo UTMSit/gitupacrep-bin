@@ -1,0 +1,14 @@
+NAME=libXdmcp
+VERSION=1.1.5
+REVISION=1
+URL=https://www.x.org/archive/individual/lib/libXdmcp-${VERSION}.tar.xz
+DEPENDS="xorgproto"
+
+build() {
+    ./configure --prefix=/usr
+    make -j${UPAC_JOBS:-4}
+}
+
+upac_install() {
+    make install
+}
